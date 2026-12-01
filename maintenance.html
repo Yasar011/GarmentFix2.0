@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GarmentFix · Maintenance</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232a78d6'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>G</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-type="emergency">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">G</div>
+      <div><h1>GarmentFix</h1><small>Maintenance</small></div>
+    </div>
+    <div class="spacer"></div>
+    <a href="admin.html" class="btn" id="adminLink" hidden>Admin dashboard</a>
+    <button class="btn" id="sound" aria-pressed="false">🔕 Sound off</button>
+    <span class="conn" id="conn"><span class="conn-dot"></span><span id="connText">Connecting…</span></span>
+    <button class="btn" id="logout">Log out</button>
+  </header>
+
+  <main>
+    <section class="tiles" style="grid-template-columns: repeat(4, minmax(0, 1fr));" aria-label="Today">
+      <div class="card tile"><div class="label">Waiting</div><div class="value" id="sPending">0</div><div class="sub">not picked up yet</div></div>
+      <div class="card tile"><div class="label">On the way</div><div class="value" id="sAccepted">0</div><div class="sub">accepted by maintenance</div></div>
+      <div class="card tile"><div class="label">Done today</div><div class="value" id="sDone">0</div><div class="sub">repairs</div></div>
+      <div class="card tile"><div class="label">Average response</div><div class="value" id="sAvg">–</div><div class="sub">request → done, today</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Open emergency / breakage calls</h2><p>Oldest first. Waiting more than 5 minutes turns red.</p></div>
+      </div>
+      <div class="req-grid" id="open"><p class="muted">No open requests. New ones appear here instantly.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Requests by line (today)</h2><p>Which lines have the most breakdowns</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Line</th><th class="num">Requests</th><th class="num">Average response</th><th class="num">Slowest</th></tr></thead>
+          <tbody id="byLine"><tr><td colspan="4" class="empty">No requests today</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Finished today</h2><p>Completed repairs</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Line</th><th>Machine</th><th>Requested</th><th>Done</th><th>Closed by</th><th class="num">Response time</th></tr></thead>
+          <tbody id="done"><tr><td colspan="6" class="empty">Nothing finished yet today</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="assets/needle.js"></script>
+</body>
+</html>

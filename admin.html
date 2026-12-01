@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GarmentFix · Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232a78d6'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>G</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">G</div>
+      <div><h1>GarmentFix</h1><small>Factory monitoring</small></div>
+    </div>
+
+    <div class="nav-label">Monitor</div>
+    <button class="nav-item" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+    <button class="nav-item" data-view="lines"><span class="nav-icon">≡</span>Lines</button>
+    <button class="nav-item" data-view="machine"><span class="nav-icon">⚙</span>Machines</button>
+
+    <div class="nav-label">Operations</div>
+    <button class="nav-item" data-view="requests"><span class="nav-icon">✂</span>Requests<span class="nav-badge" id="badgeReq"></span></button>
+    <button class="nav-item" data-view="health"><span class="nav-icon">♥</span>Machine health<span class="nav-badge" id="badgeHealth"></span></button>
+    <button class="nav-item" data-view="reports"><span class="nav-icon">⇩</span>Reports</button>
+
+    <div class="nav-label">Team</div>
+    <button class="nav-item" data-view="people"><span class="nav-icon">☺</span>People &amp; roles</button>
+    <a class="nav-item" href="needle.html"><span class="nav-icon">↗</span>Needle room screen</a>
+    <a class="nav-item" href="maintenance.html"><span class="nav-icon">↗</span>Maintenance screen</a>
+
+    <div class="sidebar-foot">
+      <div class="user-box">
+        <div class="avatar">A</div>
+        <div><strong>admin</strong><br><small class="muted">Administrator</small></div>
+      </div>
+      <button class="btn" id="logout">Log out</button>
+    </div>
+  </aside>
+
+  <!-- ================= Content ================= -->
+  <div class="content">
+    <header class="topbar">
+      <button class="btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="page-title"><h1 id="pageTitle">Overview</h1><p id="pageSub">Whole factory, today</p></div>
+      <div class="spacer"></div>
+      <span class="muted" id="clock"></span>
+      <span class="conn" id="conn"><span class="conn-dot"></span><span id="connText">Connecting…</span></span>
+    </header>
+
+    <main>
+      <div class="banner" id="banner" role="alert"><span aria-hidden="true">⚠</span><span id="bannerText"></span></div>
+
+      <!-- ===== OVERVIEW ===== -->
+      <section class="view" data-view="overview">
+        <div class="tiles">
+          <div class="card tile"><div class="label">Machines online</div><div class="value" id="oOnline">–</div><div class="sub" id="oOnlineSub">–</div></div>
+          <div class="card tile"><div class="label">Running now</div><div class="value" id="oRunning">–</div><div class="sub" id="oRunningSub">–</div></div>
+          <div class="card tile"><div class="label">Factory running time</div><div class="value"><span id="oUtil">–</span><small>%</small></div><div class="sub">today, all machines</div></div>
+          <div class="card tile"><div class="label">Stitches today</div><div class="value" id="oStitches">–</div><div class="sub">1 stitch = 1 handwheel turn</div></div>
+          <div class="card tile"><div class="label">Open requests</div><div class="value" id="oOpen">–</div><div class="sub" id="oOpenSub">–</div></div>
+          <div class="card tile"><div class="label">Avg needle response</div><div class="value" id="oResp">–</div><div class="sub">request → done, today</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Line status</h2><p>Every line and its machines, live</p></div></div>
+          <div class="line-board" id="lineBoard"><p class="muted">Waiting for machines…</p></div>
+        </div>
+
+        <div class="row row-2">
+          <div class="card">
+            <div class="card-head"><div><h2>All lines · average speed today (RPM)</h2><p>10-minute averages, one line per production line</p></div></div>
+            <div class="legend" id="legLinesSpeed"></div>
+            <div class="chart-box tall"><canvas id="cLinesSpeed" aria-label="Average speed of every line today"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>All lines · running time today (%)</h2><p>Share of today each line was sewing</p></div></div>
+            <div class="chart-box tall"><canvas id="cLinesUtil" aria-label="Running time percent per line"></canvas></div>
+          </div>
+        </div>
+
+        <div class="row row-2">
+          <div class="card">
+            <div class="card-head"><div><h2>Production per hour (stitches)</h2><p>Whole factory, today</p></div></div>
+            <div class="chart-box"><canvas id="cHourly" aria-label="Stitches per hour today"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Live alerts</h2><p>Things that need attention right now</p></div></div>
+            <div class="alert-list" id="alerts"><p class="muted">No alerts. All good.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LINES ===== -->
+      <section class="view" data-view="lines" hidden>
+        <div class="card">
+          <div class="card-head"><div><h2>Lines today</h2><p>Running time, speed, production and requests per line</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Line</th><th class="num">Machines</th><th class="num">Online</th><th>Running time</th><th class="num">Avg RPM (running)</th><th class="num">Stitches</th><th class="num">Needle req.</th><th class="num">Emergencies</th><th class="num">Avg response</th></tr></thead>
+              <tbody id="linesTable"><tr><td colspan="9" class="empty">No data yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row row-2">
+          <div class="card">
+            <div class="card-head"><div><h2>Stitches per line today</h2><p>Production comparison</p></div></div>
+            <div class="chart-box tall"><canvas id="cLinesStitch" aria-label="Stitches per line"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Requests per line today</h2><p>Needle changes and emergencies</p></div></div>
+            <div class="legend" id="legLinesReq"></div>
+            <div class="chart-box tall"><canvas id="cLinesReq" aria-label="Requests per line"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MACHINE DETAIL ===== -->
+      <section class="view" data-view="machine" hidden>
+        <div class="card">
+          <div class="card-head"><div><h2>Machines</h2><p>Pick a machine to see its live data</p></div></div>
+          <div class="machines" id="machines"><span class="muted">Waiting for data from the ESP32…</span></div>
+        </div>
+
+        <div class="tiles">
+          <div class="card tile"><div class="label">State</div><div class="value" id="tState">–</div><div class="sub" id="tLine">–</div></div>
+          <div class="card tile"><div class="label">Speed</div><div class="value"><span id="tRpm">–</span><small>RPM</small></div><div class="sub" id="tDir">–</div></div>
+          <div class="card tile"><div class="label">Temperature</div><div class="value"><span id="tTemp">–</span><small>°C</small></div><div class="sub" id="tTempSub">K-type probe</div></div>
+          <div class="card tile"><div class="label">Vibration</div><div class="value"><span id="tVib">–</span><small>g</small></div><div class="sub" id="tVibSub">MPU6050</div></div>
+          <div class="card tile"><div class="label">Running time</div><div class="value"><span id="tUtil">–</span><small>%</small></div><div class="sub" id="tUtilSub">today</div></div>
+          <div class="card tile"><div class="label">Stitches today</div><div class="value" id="tStitch">–</div><div class="sub" id="tSeen">–</div></div>
+        </div>
+
+        <div class="row row-3">
+          <div class="card"><div class="card-head"><div><h2>Speed (RPM)</h2><p>Live · last 5 minutes</p></div></div><div class="chart-box"><canvas id="cRpm" aria-label="Live speed"></canvas></div></div>
+          <div class="card"><div class="card-head"><div><h2>Temperature (°C)</h2><p>Live · last 5 minutes</p></div></div><div class="chart-box"><canvas id="cTemp" aria-label="Live temperature"></canvas></div></div>
+          <div class="card"><div class="card-head"><div><h2>Vibration (g)</h2><p>Live · last 5 minutes</p></div></div><div class="chart-box"><canvas id="cVib" aria-label="Live vibration"></canvas></div></div>
+        </div>
+
+        <div class="row row-2">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Speed history (RPM)</h2><p id="histSub">Saved every 30 s and on every state change</p></div>
+              <div class="seg" id="range" role="group" aria-label="History range">
+                <button data-h="1" aria-pressed="true">1 h</button>
+                <button data-h="4" aria-pressed="false">4 h</button>
+                <button data-h="12" aria-pressed="false">12 h</button>
+                <button data-h="24" aria-pressed="false">24 h</button>
+              </div>
+            </div>
+            <div class="chart-box tall"><canvas id="cHist" aria-label="Speed history"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Time in each state (minutes)</h2><p>Same range as speed history</p></div></div>
+            <div class="chart-box tall"><canvas id="cStates" aria-label="Minutes in each state"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== REQUESTS ===== -->
+      <section class="view" data-view="requests" hidden>
+        <div class="tiles" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="card tile"><div class="label">Open now</div><div class="value" id="rOpen">–</div><div class="sub" id="rOpenSub">–</div></div>
+          <div class="card tile"><div class="label">Today</div><div class="value" id="rToday">–</div><div class="sub" id="rTodaySub">–</div></div>
+          <div class="card tile"><div class="label">Avg needle response</div><div class="value" id="rNeedle">–</div><div class="sub">today</div></div>
+          <div class="card tile"><div class="label">Avg emergency response</div><div class="value" id="rEmerg">–</div><div class="sub">today</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Requests per hour today</h2><p>Needle changes and emergencies</p></div></div>
+          <div class="legend" id="legReqHour"></div>
+          <div class="chart-box"><canvas id="cReqHour" aria-label="Requests per hour"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h2>All requests</h2><p>Latest 500 button presses</p></div>
+            <div class="filters">
+              <select class="input" id="fType" aria-label="Type"><option value="">All types</option><option value="needle">Needle change</option><option value="emergency">Emergency</option></select>
+              <select class="input" id="fStatus" aria-label="Status"><option value="">All statuses</option><option value="open">Open</option><option value="done">Done</option></select>
+              <select class="input" id="fLine" aria-label="Line"><option value="">All lines</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Line</th><th>Machine</th><th>Requested</th><th>Status</th><th>Closed by</th><th class="num">Response time</th></tr></thead>
+              <tbody id="reqTable"><tr><td colspan="7" class="empty">No requests yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HEALTH ===== -->
+      <section class="view" data-view="health" hidden>
+        <div class="card">
+          <div class="card-head"><div><h2>Machine health</h2><p id="healthSub">Warnings when temperature or vibration go above the limits</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Machine</th><th>Line</th><th>Health</th><th class="num">Temp now °C</th><th class="num">Temp max today</th><th class="num">Vibration now g</th><th class="num">Vibration max today</th><th>Sensors</th></tr></thead>
+              <tbody id="healthTable"><tr><td colspan="8" class="empty">No machines yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row row-2">
+          <div class="card">
+            <div class="card-head"><div><h2>Temperature today (°C)</h2><p>10-minute maximum, every machine</p></div></div>
+            <div class="legend" id="legHealthTemp"></div>
+            <div class="chart-box tall"><canvas id="cHealthTemp" aria-label="Temperature per machine today"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Vibration today (g)</h2><p>10-minute maximum, every machine</p></div></div>
+            <div class="legend" id="legHealthVib"></div>
+            <div class="chart-box tall"><canvas id="cHealthVib" aria-label="Vibration per machine today"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTS ===== -->
+      <section class="view" data-view="reports" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Today's machine report</h2><p>Running, stopped and idle time, production and requests per machine</p></div>
+            <div class="toolbar">
+              <button class="btn" id="dlReport">⇩ Report CSV</button>
+              <button class="btn" id="dlHistory">⇩ History CSV</button>
+              <button class="btn" id="dlRequests">⇩ Requests CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Machine</th><th>Line</th><th class="num">Running</th><th class="num">Stopped</th><th class="num">Idle</th><th class="num">Emergency</th><th class="num">Needle change</th><th class="num">Running %</th><th class="num">Avg RPM</th><th class="num">Stitches</th><th class="num">Requests</th></tr></thead>
+              <tbody id="reportTable"><tr><td colspan="11" class="empty">No data yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PEOPLE ===== -->
+      <section class="view" data-view="people" hidden>
+        <div class="card">
+          <div class="card-head"><div><h2>People &amp; roles</h2><p>Who uses GarmentFix and what each login can see</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Login</th><th>Role</th><th>Screen</th><th>Can do</th><th class="num">Handled today</th><th class="num">Avg response today</th></tr></thead>
+              <tbody id="peopleTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Machine operators</h2><p>Use the buttons on each machine</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Button</th><th>What happens</th><th>Who responds</th></tr></thead>
+              <tbody>
+                <tr><td><span class="chip chip-critical">⚠ Emergency</span></td><td>LEDs flash red, request goes to the maintenance screen and admin banner</td><td>Maintenance</td></tr>
+                <tr><td><span class="chip chip-needle">✂ Needle change</span></td><td>LEDs flash blue, request goes to the needle room screen with line and machine</td><td>Needle room</td></tr>
+                <tr><td>Press the same button again</td><td>Request is closed from the machine</td><td>Operator</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>

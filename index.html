@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GarmentFix · Sign in</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232a78d6'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>G</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <form class="card login-card" id="loginForm" autocomplete="off">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+          <h1>GarmentFix</h1>
+          <small>Sewing line monitoring</small>
+        </div>
+      </div>
+      <div class="field">
+        <label for="user">Username</label>
+        <input id="user" name="user" required autofocus>
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <input id="pass" name="pass" type="password" required>
+      </div>
+      <p class="error" id="err" role="alert"></p>
+      <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Sign in</button>
+      <p class="hint">
+        <strong>admin</strong> — full dashboard with live graphs<br>
+        <strong>needle</strong> — needle-change requests by line<br>
+        <strong>maintenance</strong> — emergency / breakage calls
+      </p>
+    </form>
+  </div>
+
+  <script type="module">
+    import { login } from "./assets/auth.js";
+    const form = document.getElementById("loginForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const home = login(form.user.value, form.pass.value);
+      if (home) location.href = home;
+      else {
+        document.getElementById("err").textContent = "Wrong username or password.";
+        form.pass.value = "";
+        form.pass.focus();
+      }
+    });
+  </script>
+</body>
+</html>
